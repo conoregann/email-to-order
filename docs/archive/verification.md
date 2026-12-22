@@ -1,6 +1,8 @@
+> Historical records, October 2026. Remaining work is tracked in the [roadmap](../roadmap.md).
+
 # Verification records
 
-These dated records describe earlier milestones. Test counts and remaining-work statements apply to those runs. For current setup and implemented safeguards, see the [README](../README.md) and [operations guide](operations.md).
+These dated records describe earlier milestones. Test counts and remaining-work statements apply to those runs. For current setup and implemented safeguards, see the [README](../../README.md) and [operations guide](../operations.md).
 
 ## Neon setup — 29 October 2026
 
@@ -29,7 +31,7 @@ No further implementation is required for the documented local-demo scope. Befor
 
 1. Complete the Gemini project quota and billing checks recorded below before offering live extraction publicly; keep extraction disabled until those settings are verified.
 2. Choose and configure hosting, persistent database storage, HTTPS with `COOKIE_SECURE=true`, backend secrets and trusted proxy addresses. Run migrations before starting the API and smoke-test the deployed URL, including deep links and workspace cookies.
-3. Install and monitor the [hourly cleanup job](operations.md#expired-workspace-cleanup). Configure database backups and verify restoration, and establish application/health monitoring and log rotation on the host.
+3. Install and monitor the [hourly cleanup job](../operations.md#expired-workspace-cleanup). Configure database backups and verify restoration, and establish application/health monitoring and log rotation on the host.
 4. Confirm the hosted CI checks pass for the final revision. The repository workflow covers frontend lint/tests/build and backend tests on SQLite and PostgreSQL 16 with Python 3.12.
 
 These are deployment and account tasks, not completed deployment claims. Stock, confirmation emails, tax and shipping retain the documented demo limitations.
@@ -65,8 +67,8 @@ Playwright exercised the production frontend served by FastAPI, with a temporary
 
 Evidence, visually inspected:
 
-- [AI-assisted desktop review](screenshots/ai-review-desktop.png)
-- [AI-assisted mobile review](screenshots/ai-review-mobile.png)
+- [AI-assisted desktop review](../screenshots/ai-review-desktop.png)
+- [AI-assisted mobile review](../screenshots/ai-review-mobile.png)
 
 ## Live Gemini verification — 29 October 2026
 
@@ -106,7 +108,7 @@ Remaining account checks: in AI Studio select the project owning the configured 
 application caps if necessary. A second live extraction is not needed to establish the
 successful workflow above.
 
-See [setup, limits and data handling](../README.md#configuration), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output) and [model pricing/data use](https://ai.google.dev/gemini-api/docs/pricing). Free-tier content may be used to improve Google's products; keep demo text fictional.
+See [setup, limits and data handling](../../README.md#configuration), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output) and [model pricing/data use](https://ai.google.dev/gemini-api/docs/pricing). Free-tier content may be used to improve Google's products; keep demo text fictional.
 
 ## Remaining public-demo work at this milestone (superseded above)
 
@@ -142,9 +144,9 @@ Playwright exercised the built frontend served by FastAPI:
 
 Screenshots were visually inspected:
 
-- [Desktop review](screenshots/review-desktop.png)
-- [Desktop confirmation](screenshots/confirmed-desktop.png)
-- [Mobile review](screenshots/review-mobile.png)
+- [Desktop review](../screenshots/review-desktop.png)
+- [Desktop confirmation](../screenshots/confirmed-desktop.png)
+- [Mobile review](../screenshots/review-mobile.png)
 
 Browser fault injection was temporary and is not part of application code. No live AI, Neon account, public hosting, or email delivery was used.
 
@@ -160,4 +162,4 @@ Browser fault injection was temporary and is not part of application code. No li
 
 Reproduce: select **Quantity and pack size**, create the saved-example draft, review customer/delivery, and open Products. Either save a clarification decision or record a note and use the whole-case option. Recheck the product before saving and confirming. For a manually entered corrected quantity, add a reason and use **Approve quantity change**.
 
-Desktop evidence: [quantity-resolution panel](screenshots/quantity-resolution-desktop.png).
+Desktop evidence: [quantity-resolution panel](../screenshots/quantity-resolution-desktop.png).

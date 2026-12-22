@@ -1,3 +1,5 @@
+# Gemini extraction
+
 Gemini extraction uses the official `google-genai` SDK. `schemas.py` bounds provider facts,
 `matching.py` makes deterministic catalogue suggestions, `gemini.py` makes one bounded
 structured-output call, and `usage.py` serializes durable database reservations.
@@ -10,4 +12,5 @@ Live extraction defaults off and requires an explicit key and model. Verify the 
 project's free-tier eligibility, structured-output support and quotas before enabling it.
 See the [README](../../../README.md#configuration) for setup and data handling,
 and [operations](../../../docs/operations.md) for public limits and cleanup. Tests require no
-provider credentials or network. GitHub OAuth and Resend remain second-release work.
+provider credentials or network. See the
+[roadmap](../../../docs/roadmap.md) for later integrations.

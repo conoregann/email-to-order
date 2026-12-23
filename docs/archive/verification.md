@@ -67,8 +67,8 @@ Playwright exercised the production frontend served by FastAPI, with a temporary
 
 Evidence, visually inspected:
 
-- [AI-assisted desktop review](../screenshots/ai-review-desktop.png)
-- [AI-assisted mobile review](../screenshots/ai-review-mobile.png)
+- [AI-assisted desktop review](screenshots/ai-review-desktop.png)
+- [AI-assisted mobile review](screenshots/ai-review-mobile.png)
 
 ## Live Gemini verification — 29 October 2026
 
@@ -144,9 +144,9 @@ Playwright exercised the built frontend served by FastAPI:
 
 Screenshots were visually inspected:
 
-- [Desktop review](../screenshots/review-desktop.png)
-- [Desktop confirmation](../screenshots/confirmed-desktop.png)
-- [Mobile review](../screenshots/review-mobile.png)
+- [Desktop review](screenshots/review-desktop.png)
+- [Desktop confirmation](screenshots/confirmed-desktop.png)
+- [Mobile review](screenshots/review-mobile.png)
 
 Browser fault injection was temporary and is not part of application code. No live AI, Neon account, public hosting, or email delivery was used.
 
@@ -162,4 +162,4 @@ Browser fault injection was temporary and is not part of application code. No li
 
 Reproduce: select **Quantity and pack size**, create the saved-example draft, review customer/delivery, and open Products. Either save a clarification decision or record a note and use the whole-case option. Recheck the product before saving and confirming. For a manually entered corrected quantity, add a reason and use **Approve quantity change**.
 
-Desktop evidence: [quantity-resolution panel](../screenshots/quantity-resolution-desktop.png).
+Desktop evidence: [quantity-resolution panel](screenshots/quantity-resolution-desktop.png).

@@ -1,12 +1,12 @@
 from typing import Literal
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from starlette.concurrency import run_in_threadpool
 from src.auth.models import GuestSession
 from src.auth.service import current_guest, require_browser_header
 from src.database import get_db
-from src.orders.drafts import create_draft, draft_response, owned_draft, save_draft, apply_saved_example
+from src.orders.drafts import create_draft, draft_response, draft_responses, owned_draft, save_draft, apply_saved_example
 from src.orders.models import Draft, ExtractionAttempt
 from src.orders.schemas import CreateDraft, SampleEmail, UpdateDraft, ConfirmDraft, LineValues
 from src.orders.confirmation import confirm_draft
@@ -47,12 +47,13 @@ def list_orders(response: Response, guest: GuestSession = Depends(current_guest)
                 limit: int = Query(default=25, ge=1, le=50), offset: int = Query(default=0, ge=0, le=1000),
                 status: Literal["draft", "confirmed"] | None = None):
     response.headers["Cache-Control"] = "no-store"
-    query = select(Draft).where(Draft.guest_id == guest.id)
+    query = select(Draft).where(Draft.guest_id == guest.id).options(selectinload(Draft.lines))
+    counts = {"draft": 0, "confirmed": 0, **dict(db.execute(
+        select(Draft.status, func.count()).where(Draft.guest_id == guest.id).group_by(Draft.status)).tuples().all())}
     if status is not None:
         query = query.where(Draft.status == status)
-    total = db.scalar(select(func.count()).select_from(query.subquery()))
     drafts = db.scalars(query.order_by(Draft.created_at.desc(), Draft.id).offset(offset).limit(limit)).all()
-    return {"items": [draft_response(db, draft) for draft in drafts], "total": total}
+    return {"items": draft_responses(db, guest.id, drafts), "total": counts[status] if status else sum(counts.values()), "counts": counts}
 
 @router.post("", status_code=201, dependencies=[Depends(require_browser_header)])
 def new_order(payload: CreateDraft, guest: GuestSession = Depends(current_guest), db: Session = Depends(get_db)):

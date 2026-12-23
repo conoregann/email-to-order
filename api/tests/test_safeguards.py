@@ -128,12 +128,12 @@ def test_order_pagination_validation_filter_and_ownership(guest):
     assert first["total"] == second["total"] == 3
     assert len(first["items"]) == 2
     assert {item["id"] for item in first["items"] + second["items"]} == set(ids)
-    assert guest.get("/api/orders?status=confirmed").json() == {"items": [], "total": 0}
+    assert guest.get("/api/orders?status=confirmed").json() == {"items": [], "total": 0, "counts": {"draft": 3, "confirmed": 0}}
     for query in ("limit=51", "limit=0", "offset=-1", "offset=1001", "status=other"):
         assert guest.get(f"/api/orders?{query}").status_code == 422
     guest.cookies.clear()
     guest.post("/api/auth/guest", headers=HEADERS)
-    assert guest.get("/api/orders").json() == {"items": [], "total": 0}
+    assert guest.get("/api/orders").json() == {"items": [], "total": 0, "counts": {"draft": 0, "confirmed": 0}}
 
 
 def test_concurrent_guest_creation_cannot_exceed_global_storage(app, monkeypatch):

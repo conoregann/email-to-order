@@ -1,6 +1,6 @@
 import time
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import event, select
 from src.auth.models import GuestSession
 from src.auth.service import token_hash
 from src.orders.service import SAMPLES
@@ -81,3 +81,19 @@ def test_save_updates_and_removes_multiple_lines(guest):
     second = save(guest, first, lines=[lines[0]]).json()
     assert len(second["values"]["lines"]) == 1
     assert save(guest, second, lines=[]).json()["validation"]["can_confirm"] is False
+
+
+def test_listing_orders_takes_the_same_queries_for_any_number(guest, app):
+    statements = []
+    event.listen(app.state.engine, "before_cursor_execute", lambda *args: statements.append(args[2]))
+
+    def count():
+        statements.clear()
+        assert guest.get("/api/orders").status_code == 200
+        return len(statements)
+
+    create_sample(guest)
+    one = count()
+    for _ in range(5):
+        create_sample(guest)
+    assert count() == one

@@ -34,17 +34,30 @@ def draft_values(draft: Draft) -> DraftValues:
 
 
 def draft_response(db: Session, draft: Draft) -> dict:
-    from src.integrations.gemini import MESSAGES
+    return draft_responses(db, draft.guest_id, [draft])[0]
+
+
+def draft_responses(db: Session, guest_id: str, drafts: list[Draft]) -> list[dict]:
+    """Every draft must belong to guest_id: its customers and products are loaded once and shared."""
     from src.orders.extraction import expire_attempt
-    expire_attempt(db, draft)
+    for draft in drafts:
+        expire_attempt(db, draft)
+    orders = {order.draft_id: order for order in db.scalars(
+        select(ConfirmedOrder).where(ConfirmedOrder.draft_id.in_([draft.id for draft in drafts])))}
+    customers = workspace_customers(db, guest_id)
+    products = workspace_products(db, guest_id)
+    return [describe(draft, orders.get(draft.id), customers, products) for draft in drafts]
+
+
+def describe(draft: Draft, order: ConfirmedOrder | None, customers: tuple, products: tuple) -> dict:
+    from src.integrations.gemini import MESSAGES
     values = draft_values(draft)
-    order = db.scalar(select(ConfirmedOrder).where(ConfirmedOrder.draft_id == draft.id))
     return {"id": draft.id, "status": draft.status, "version": draft.version,
             "original_email": draft.original_email, "initial_values": draft.initial_values,
             "source": draft.source, "extraction": draft.extraction,
             "extraction_status": draft.extraction_status, "extraction_attempt_id": draft.extraction_attempt_id,
             "extraction_error": draft.extraction_error, "extraction_message": MESSAGES.get(draft.extraction_error), "values": values.model_dump(mode="json"),
-            "validation": order.snapshot["validation"] if order else validate(values, workspace_customers(db, draft.guest_id), workspace_products(db, draft.guest_id)), "created_at": draft.created_at, "updated_at": draft.updated_at,
+            "validation": order.snapshot["validation"] if order else validate(values, customers, products), "created_at": draft.created_at, "updated_at": draft.updated_at,
             "confirmed": order.snapshot if order else None}
 
 

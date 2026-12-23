@@ -37,11 +37,13 @@ Run migrations before starting an updated server (`.venv/bin/python -m alembic -
 - All API requests, including failed and oversized requests, share a 1,200/minute global budget and a 120/minute client-address budget (HTTP 429 with Retry-After).
 - New workspaces are limited to 5/hour per client address and 100/hour globally. Reusing a valid workspace does not consume a creation slot.
 - Storage is capped at 1,000 retained workspaces, including expired workspaces, and 100 orders, 100 added customers and 100 added products per workspace (HTTP 409). Orders include both drafts and confirmed orders. Built-in catalogue entries and customers do not count.
-- Order history returns `{items, total}` with `limit` (default 25, maximum 50), `offset` (maximum 1,000), and optional `status=draft|confirmed`. The UI paginates and filters on the server.
+- Order history returns `{items, total, counts}` with `limit` (default 25, maximum 50), `offset` (maximum 1,000), and optional `status=draft|confirmed`. The UI paginates and filters on the server.
 
 These ceilings can be lowered in `.env`. Database transactions serialize concurrent reservations. Rate windows start with their first request; expired rate buckets are pruned on subsequent requests. Clearing cookies does not reset address or global budgets, and rotating addresses cannot bypass global budgets or the storage ceiling. Existing records are preserved when a ceiling is reached; schedule the cleanup command below to reclaim expired storage. Limits do not retroactively remove records from an existing database that already exceeds them.
 
 Address budgets use the ASGI connection address. The direct-server command disables proxy headers. Behind a reverse proxy, restrict direct backend access and configure Uvicorn's trusted proxy addresses explicitly; never trust arbitrary forwarded addresses. Without trusted forwarding, users behind the same proxy share its address budget.
+
+Pages are sent with a content security policy that allows only the app's own scripts, styles and fonts, and no framing. Update `PAGE_HEADERS` in `api/src/main.py` before adding an outside service to the page.
 
 ## Expired workspace cleanup
 

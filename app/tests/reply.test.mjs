@@ -9,7 +9,7 @@ const ask = (line, check = {}, address = '12 Quay Street') => questions({ delive
 test('an order with nothing missing raises no questions', () => {
   assert.deepEqual(ask({ sku: 'CUP', quantity: '2', quantity_unit: 'case' }, { cases: 2 }), [])
 })
-test('each loose end becomes one question', () => {
+test('each unanswered value becomes one question', () => {
   assert.deepEqual(ask(null, {}, ''), ['Where should we deliver this order?'])
   assert.deepEqual(ask({ sku: null, requested_product: 'oat milk', quantity: '3', quantity_unit: 'case' }, { candidates: ['OAT-06', 'OAT-12'] }), ['Which oat milk would you like: Barista oat milk (6 per case) or Original oat milk (12 per case)?'])
   assert.deepEqual(ask({ sku: 'CUP', quantity: '75', quantity_unit: 'unit' }, { quantity_suggestion: { requested_units: '75', pack_size: 50, cases: 2, supplied_units: 100 } }), ['You asked for 75 units of Paper cups, which comes in cases of 50. Would 2 cases (100 units) suit you?'])

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RowId } from '../lib/evidence'
 
-type Thread = { row: RowId; path: string; x: number; y: number }
+type Thread = { row: RowId; run: string; link: string }
 
 /** Draws a line from each marked phrase in the letter to the order row it supports. Decorative: every row also quotes its source. */
 export function Threads({ active, approved }: { active: RowId | null; approved: RowId[] }) {
@@ -20,10 +20,11 @@ export function Threads({ active, approved }: { active: RowId | null; approved: 
         const knot = root.querySelector(`[data-knot="${row}"]`)?.getBoundingClientRect()
         const line = [...mark.getClientRects()].at(-1)
         if (!knot || !line || line.bottom > letter.bottom || line.top < letter.top) continue
-        const [x1, y1] = [line.right - origin.left, line.bottom - origin.top]
-        const [x2, y2] = [knot.left + knot.width / 2 - origin.left, knot.top + knot.height / 2 - origin.top]
-        const bend = Math.max(48, (x2 - x1) / 2)
-        next.push({ row, path: `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`, x: x1, y: y1 })
+        // Leave the words between two lines of text, then cross the gap, so a thread never runs through what someone is reading.
+        const [x1, y1, edge] = [line.right - origin.left, line.bottom - origin.top + 3, letter.right - origin.left]
+        const [x2, y2] = [knot.left - origin.left, knot.top + knot.height / 2 - origin.top]
+        const bend = (x2 - edge) / 2
+        next.push({ row, run: `M${x1} ${y1}H${edge}`, link: `M${edge} ${y1}C${edge + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}` })
       }
       setThreads(current => JSON.stringify(current) === JSON.stringify(next) ? current : next)
     }
@@ -32,6 +33,6 @@ export function Threads({ active, approved }: { active: RowId | null; approved: 
     window.addEventListener('scroll', measure, { capture: true, passive: true })
     return () => { observer.disconnect(); window.removeEventListener('scroll', measure, { capture: true }) }
   })
-  return <svg ref={svg} className="threads" aria-hidden="true">{threads.map(({ row, path, x, y }) =>
-    <g key={`${row}${row === active ? '-active' : ''}`} data-active={row === active} data-approved={approved.includes(row)}><path d={path} pathLength={1} /><circle cx={x} cy={y} r={2.5} /></g>)}</svg>
+  return <svg ref={svg} className="threads" aria-hidden="true">{threads.map(({ row, run, link }) =>
+    <g key={`${row}${row === active ? '-active' : ''}`} data-active={row === active} data-approved={approved.includes(row)}><path className="run" d={run} /><path className="reach" d={link} pathLength={1} /></g>)}</svg>
 }

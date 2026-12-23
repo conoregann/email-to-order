@@ -6,7 +6,7 @@ import { progress, progressLabel } from '../lib/review'
 import { money, type Customer, type Order } from '../lib/types'
 import { useResource } from '../lib/use-resource'
 
-type Sample = { id: string; title: string; scenario: string; body: string }
+type Sample = { id: string; title: string; body: string }
 const PAGE = 25
 
 export function Desk() {
@@ -38,18 +38,19 @@ function NewOrder() {
 
   return <div className="desk">
     <section className="compose">
-      <h1><label htmlFor="email">What did the customer send?</label></h1>
-      <textarea id="email" rows={9} maxLength={20000} disabled={busy} value={email} onChange={event => setEmail(event.target.value)} placeholder="Paste their email here. Use fictional details only." />
+      <h1><label htmlFor="email">Paste an email</label></h1>
+      <textarea id="email" rows={9} maxLength={20000} disabled={busy} value={email} onChange={event => setEmail(event.target.value)} placeholder="From: orders@example.com" />
       <div className="buttons">
-        <button type="button" className="button primary" disabled={busy || !email.trim() || config.state.status === 'loading'} onClick={() => create(email, canExtract ? 'read' : 'manual')}>{busy ? 'Opening…' : canExtract ? 'Read with Gemini' : 'Start the order'}</button>
+        <button type="button" className="button primary" disabled={busy || !email.trim() || config.state.status === 'loading'} onClick={() => create(email, canExtract ? 'read' : 'manual')}>{busy ? 'Reading…' : 'Check the order'}</button>
         {canExtract && <button type="button" className="button" disabled={busy || !email.trim()} onClick={() => create(email, 'manual')}>Fill it in myself</button>}
       </div>
+      <p className="hint">{canExtract && 'Google Gemini reads the email and suggests the order. '}Use fictional details only.</p>
       {error != null && <ErrorNotice error={error} />}
     </section>
     <section className="samples">
-      <h2>Or open one of these</h2>
+      <h2>Or try an example</h2>
       {samples.state.status === 'error' ? <ErrorNotice error={samples.state.error} retry={samples.reload} /> : samples.state.status === 'loading' ? <p role="status">Loading…</p> :
-        <ul>{samples.state.data.map(sample => <li key={sample.id}><button type="button" disabled={busy} onClick={() => create(sample.body, 'sample', sample.id)}><strong>{sample.title}</strong><span>{sample.scenario}</span></button></li>)}</ul>}
+        <ul>{samples.state.data.map(sample => <li key={sample.id}><button type="button" disabled={busy} onClick={() => create(sample.body, 'sample', sample.id)}>{sample.title}</button></li>)}</ul>}
     </section>
   </div>
 }
@@ -81,12 +82,12 @@ function OrderList() {
 }
 
 function OrderRow({ order, customer }: { order: Order; customer?: string }) {
-  const { looseEnds } = progress(order.validation)
+  const { questions } = progress(order.validation)
   const products = order.values.lines.map((line, index) => order.validation.lines[index]?.name ?? line.requested_product).filter(Boolean)
   return <li><Link to={`/orders/${order.id}/${order.confirmed ? 'confirmed' : 'review'}`}>
     <strong>{customer ?? 'Unknown customer'}</strong>
     <span className="order-what">{products[0] ?? 'No products yet'}{products.length > 1 && ` and ${products.length - 1} more`}</span>
-    <span className="order-state" data-state={order.confirmed ? 'approved' : looseEnds ? 'loose' : 'open'}>{order.confirmed ? 'Confirmed' : progressLabel(order.validation)}</span>
+    <span className="order-state" data-state={questions ? 'question' : undefined}>{order.confirmed ? 'Confirmed' : progressLabel(order.validation)}</span>
     <span className="amount">{Number(order.validation.total) > 0 && money(order.validation.total)}</span>
   </Link></li>
 }

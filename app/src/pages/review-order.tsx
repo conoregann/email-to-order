@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AddCustomer } from '../components/add-customer'
@@ -47,6 +47,7 @@ function Editor({ order, notice, customers, products, onSave, onReload, onCustom
   const { validation } = order
   const customer = customers.find(customer => customer.id === values.customer_id)
   const evidence = findEvidence(order.original_email, values, customer, products)
+  const next = nextRow(values)
   const asked = questions(values, validation, products)
   const orderIssues = validation.issues.filter(issue => issue.field === 'lines')
 
@@ -90,30 +91,31 @@ function Editor({ order, notice, customers, products, onSave, onReload, onCustom
   function ignoreRepeats(event: KeyboardEvent) { if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault() }
 
   if (isExtracting(order)) return <>
-    <h1>New order</h1><Extraction order={order} onUpdate={onSave} />
+    <h1>Check the order</h1><Extraction order={order} onUpdate={onSave} />
     <div className="review"><Letter email={order.original_email} evidence={{ customer: null, delivery: null, lines: [] }} active={null} /></div>
   </>
 
   return <>
-    <div className="title"><h1>{customer?.name ?? 'New order'}</h1><p role="status" data-state={validation.can_confirm ? 'approved' : undefined}>{progressLabel(validation)}</p></div>
+    <div className="title"><h1>Check the order</h1><p role="status" data-state={validation.can_confirm ? 'approved' : undefined}>{progressLabel(validation)}</p></div>
     {notice && order.version === 1 && <p className="notice" role="alert">{notice}</p>}
     {order.source === 'manual' && order.version === 1 && <Extraction order={order} onUpdate={onSave} />}
     <div className="review" onKeyDown={ignoreRepeats}>
       <div className="letter-column">
-        <Letter email={order.original_email} evidence={evidence} active={active} onActivate={setActive} onUse={use} />
+        <Letter email={order.original_email} evidence={evidence} active={active} hint={order.source === 'manual'} onActivate={setActive} onUse={use} />
         {asked.length > 0 && <Reply text={reply(asked, customer)} />}
       </div>
       <div className="sheet">
         {rowIds(values).map(row => {
+          const addLineButton = row === 'delivery' && values.lines.length < 50 && <button type="button" className="link add-line" onClick={() => addLine({ requested_product: '', sku: null, match_confirmed: false, quantity: null, quantity_unit: 'unknown' })}>Add a product</button>
           const text = describeRow(row, order, values, validation, evidence, customer, products)
           const index = row.startsWith('line-') ? Number(row.slice('line-'.length)) : -1
           const approved = isApproved(values, row)
           const ready = canApprove(values, row, customers, products)
           const open = editing === row || (text.missing && index < 0) || (index >= 0 && !values.lines[index].quantity)
-          return <SheetRow key={row} row={row} text={text} approved={approved} active={active === row} onActivate={() => setActive(row)}
+          return <Fragment key={row}>{addLineButton}<SheetRow row={row} text={text} approved={approved} question={!approved && !ready} active={active === row} onActivate={() => setActive(row)}
             actions={<>
               <button type="button" className="link" aria-expanded={open} aria-label={`${editing === row ? 'Close' : 'Edit'}: ${text.label}, ${text.value}`} onClick={() => { setEditing(editing === row ? null : row); if (editing !== row) focusRow(row) }}>{editing === row ? 'Close' : 'Edit'}</button>
-              {(ready || approved) && <button type="button" className={approved ? 'button approved' : active === row ? 'button primary' : 'button'} data-primary aria-pressed={approved} aria-label={`${approved ? 'Approved' : 'Approve'}: ${text.label}, ${text.value}`} onClick={() => toggle(row)}>{approved ? 'Approved' : 'Approve'}</button>}
+              {(ready || approved) && <button type="button" className={approved ? 'button approved' : next === row ? 'button primary' : 'button'} data-primary aria-pressed={approved} aria-label={`${approved ? 'Approved' : 'Approve'}: ${text.label}, ${text.value}`} onClick={() => toggle(row)}>{approved ? 'Approved' : 'Approve'}</button>}
             </>}>
             {row === 'customer' && open && <div className="fields">
               <label>Customer<select value={values.customer_id ?? ''} onChange={event => change(setCustomer(values, event.target.value || null))}><option value="">Choose a customer</option>{customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}</select></label>
@@ -124,16 +126,15 @@ function Editor({ order, notice, customers, products, onSave, onReload, onCustom
               onEdit={(patch, done) => editLine(index, patch, done)}
               onRemove={() => { change({ ...values, lines: values.lines.filter((_, i) => i !== index) }); setEditing(null); setActive(null) }}
               onProduct={product => { onProducts([...products, product]); editLine(index, { sku: product.sku }) }} />}
-          </SheetRow>
+          </SheetRow></Fragment>
         })}
-        {values.lines.length < 50 && <button type="button" className="link add-line" onClick={() => addLine({ requested_product: '', sku: null, match_confirmed: false, quantity: null, quantity_unit: 'unknown' })}>Add a product</button>}
         <div className="total" id="order-total" tabIndex={-1}>
           {orderIssues.map(issue => <p key={issue.message} className="issue">{issue.message}</p>)}
           {error != null && (error instanceof ApiError && error.status === 409 ? <ErrorNotice error={error} retry={onReload} retryLabel="Reload the draft" /> : <ErrorNotice error={error} retry={retry} />)}
           {confirmError != null && <ErrorNotice error={confirmError} />}
-          <p className="total-line"><span>{progress(validation).looseEnds ? 'Total so far' : 'Total'}</span><strong>{money(validation.total)}</strong></p>
+          <p className="total-line"><span>{progress(validation).questions ? 'Total so far' : 'Total before tax and shipping'}</span><strong>{money(validation.total)}</strong></p>
           <button type="button" className="button primary confirm" disabled={dirty || confirming || !validation.can_confirm} onClick={confirm}>{confirming ? 'Confirming…' : 'Confirm order'}</button>
-          <p className="hint" role="status">{error != null ? 'Not saved' : dirty ? 'Saving…' : 'Saved. Tax and shipping are not included.'}</p>
+          <p className="hint" role="status">{error != null ? 'Not saved' : dirty ? 'Saving…' : 'Saved'}</p>
         </div>
       </div>
       <Threads active={active} approved={rowIds(values).filter(row => isApproved(values, row))} />
@@ -191,8 +192,8 @@ function Reply({ text }: { text: string }) {
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true) } catch { /* The text can still be selected and copied by hand. */ }
   }
-  return <details className="reply" onToggle={() => setCopied(false)}><summary>Write back to the customer</summary>
+  return <details className="reply" onToggle={() => setCopied(false)}><summary>Ask the customer</summary>
     <pre>{text}</pre>
-    <button type="button" className="button" onClick={copy}>{copied ? 'Copied' : 'Copy reply'}</button>
+    <button type="button" className="button" onClick={copy}>{copied ? 'Copied' : 'Copy email'}</button>
   </details>
 }

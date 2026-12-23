@@ -4,21 +4,22 @@ import type { Customer, Line, Product, Validation, Values } from './types'
 
 const APPROVALS = ['customer_review', 'address_review', 'product_review']
 
-/** What still blocks the order, as the backend sees it: values to approve, and loose ends to resolve first. */
+/** What still blocks the order, as the backend sees it: values to approve, and questions to answer first. */
 export function progress(validation: Validation) {
   const blockers = validation.issues.filter(issue => issue.severity === 'blocker')
   const toApprove = blockers.filter(issue => APPROVALS.includes(issue.code)).length
-  return { toApprove, looseEnds: blockers.length - toApprove }
+  return { toApprove, questions: blockers.length - toApprove }
 }
 
 export function progressLabel(validation: Validation) {
-  const { toApprove, looseEnds } = progress(validation)
-  if (looseEnds) return `${looseEnds} loose ${looseEnds === 1 ? 'end' : 'ends'}`
+  const { toApprove, questions } = progress(validation)
+  if (questions) return `${questions} ${questions === 1 ? 'question' : 'questions'}`
   return toApprove ? `${toApprove} to approve` : 'Ready to confirm'
 }
 
+/** Who, what, where: the order most emails are written in, so the threads rarely cross. */
 export function rowIds(values: Values): RowId[] {
-  return ['customer', 'delivery', ...values.lines.map((_, index): RowId => `line-${index}`)]
+  return ['customer', ...values.lines.map((_, index): RowId => `line-${index}`), 'delivery']
 }
 const lineIndex = (row: RowId) => Number(row.slice('line-'.length))
 

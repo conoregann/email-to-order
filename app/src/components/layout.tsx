@@ -32,6 +32,6 @@ export function Layout() {
     <main id="main-content" tabIndex={-1}>
       {error ? <ErrorNotice error={error} retry={() => { setError(null); setAttempt(value => value + 1) }} /> : ready ? <Outlet /> : <p role="status">Opening your workspace…</p>}
     </main>
-    <footer>A demo with a fictional distributor and simulated stock. No emails are sent, and your workspace is deleted after 24 hours.</footer>
+    <footer>A demo with fictional data. No emails are sent, and your orders are deleted after 24 hours.</footer>
   </>
 }

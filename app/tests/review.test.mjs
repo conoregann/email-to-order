@@ -12,8 +12,9 @@ const canLine = patch => can('line-0', { lines: [{ ...line, ...patch }] })
 
 test('approving a row moves on to the next one that needs a decision', () => {
   assert.equal(nextRow(values), 'customer')
-  assert.equal(nextRow(setApproval(values, 'customer', true), 'customer'), 'delivery')
-  assert.equal(nextRow(setApproval(values, 'line-0', true), 'line-0'), 'customer')
+  assert.equal(nextRow(setApproval(values, 'customer', true), 'customer'), 'line-0')
+  assert.equal(nextRow(setApproval(values, 'line-0', true), 'line-0'), 'delivery')
+  assert.equal(nextRow(setApproval(values, 'delivery', true), 'delivery'), 'customer')
   assert.equal(nextRow(approveAll), null)
 })
 test('changing the customer withdraws the delivery approval too', () => {
@@ -46,10 +47,10 @@ test('a changed quantity needs a reason, and approval records what was agreed', 
   assert.deepEqual(setApproval({ ...values, lines: [explained] }, 'line-0', true).lines[0].quantity_resolution,
     { ...resolution, status: 'adjusted', reason: 'Agreed by phone', approved_quantity: '2', approved_unit: 'case', approved_sku: 'SKU-1' })
 })
-test('approvals and loose ends are counted apart, and warnings are not counted', () => {
+test('approvals and questions are counted apart, and warnings are not counted', () => {
   const validation = codes => ({ issues: codes.map(code => ({ code, severity: code === 'delivery_date' ? 'warning' : 'blocker' })) })
-  assert.deepEqual(progress(validation(['customer_review', 'address', 'stock', 'delivery_date'])), { toApprove: 1, looseEnds: 2 })
-  assert.equal(progressLabel(validation(['address', 'product_review'])), '1 loose end')
+  assert.deepEqual(progress(validation(['customer_review', 'address', 'stock', 'delivery_date'])), { toApprove: 1, questions: 2 })
+  assert.equal(progressLabel(validation(['address', 'product_review'])), '1 question')
   assert.equal(progressLabel(validation(['address_review', 'product_review'])), '2 to approve')
   assert.equal(progressLabel(validation(['delivery_date'])), 'Ready to confirm')
 })

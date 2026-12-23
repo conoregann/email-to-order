@@ -4,7 +4,7 @@ import { segments, type Evidence, type RowId } from '../lib/evidence'
 type Use = 'address' | 'product' | 'notes'
 
 /** The customer's email, unchanged. Marks show the words each order value came from. */
-export function Letter({ email, evidence, active, onActivate, onUse }: { email: string; evidence: Evidence; active: RowId | null; onActivate?: (row: RowId) => void; onUse?: (use: Use, text: string) => void }) {
+export function Letter({ email, evidence, active, hint, onActivate, onUse }: { email: string; evidence: Evidence; active: RowId | null; hint?: boolean; onActivate?: (row: RowId) => void; onUse?: (use: Use, text: string) => void }) {
   const body = useRef<HTMLPreElement>(null)
   const [selected, setSelected] = useState('')
   useEffect(() => {
@@ -29,7 +29,7 @@ export function Letter({ email, evidence, active, onActivate, onUse }: { email: 
     <pre ref={body}>{segments(email, evidence).map((segment, index) => segment.row
       ? <mark key={index} data-row={segment.row} data-active={segment.row === active} onMouseEnter={() => onActivate?.(segment.row!)}>{segment.text}</mark>
       : segment.text)}</pre>
-    {onUse && <div className="letter-tools" role="group" aria-label="Use the selected words">
+    {onUse && (selected || hint) && <div className="letter-tools" role="group" aria-label="Use the selected words">
       {selected ? ([['product', 'Add as product'], ['address', 'Use as address'], ['notes', 'Use as delivery note']] as const).map(([use, label]) =>
         // Pressing must not clear the selection before the click arrives.
         <button key={use} type="button" className="button" onPointerDown={event => event.preventDefault()} onClick={() => { onUse(use, selected); document.getSelection()?.removeAllRanges() }}>{label}</button>)

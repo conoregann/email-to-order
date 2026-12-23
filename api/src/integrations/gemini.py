@@ -26,6 +26,7 @@ MESSAGES = {
     "invalid_output": "Extraction returned invalid facts. Your email is saved; review manually or retry.",
     "provider_quota": "The provider's extraction quota is unavailable. Continue manually or retry later.",
     "provider_error": "Extraction failed. Your email is saved; retry or continue manually.",
+    "not_started": "Extraction couldn't start. Your email is saved; retry or continue manually.",
     "discarded": "The draft changed during extraction. The result was discarded to preserve your edits.",
 }
 

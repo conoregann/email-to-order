@@ -14,6 +14,10 @@ from src.orders.schemas import InputModel
 from pydantic import Field
 
 
+# Trying again later could succeed.
+TEMPORARY = {"timeout", "provider_error", "provider_quota"}
+
+
 class ExtractDraft(InputModel):
     version: int = Field(ge=1)
     attempt_id: UUID
@@ -28,12 +32,15 @@ def expire_attempt(db: Session, draft: Draft) -> None:
         db.execute(update(ExtractionAttempt).where(ExtractionAttempt.id == attempt.id,
                    ExtractionAttempt.status == "running").values(status="failed", error="timeout"))
         db.execute(update(Draft).where(Draft.id == draft.id, Draft.extraction_attempt_id == attempt.id,
-                   Draft.extraction_status == "running").values(extraction_status="failed", extraction_error="timeout"))
+                   Draft.extraction_status == "running").values(extraction_error="timeout",
+                   extraction_status="queued" if draft.extraction_request_id else "failed"))
         db.commit()
         db.refresh(draft)
 
 
-async def extract_draft(db: Session, guest_id: str, draft_id: str, payload: ExtractDraft) -> Draft:
+async def extract_draft(db: Session, guest_id: str, draft_id: str, payload: ExtractDraft,
+                        request_id: str | None = None) -> Draft:
+    """A background job passes its request_id, and will call again after a temporary failure."""
     draft = owned_draft(db, guest_id, draft_id)
     expire_attempt(db, draft)
     attempt_id = str(payload.attempt_id)
@@ -46,8 +53,11 @@ async def extract_draft(db: Session, guest_id: str, draft_id: str, payload: Extr
                 raise HTTPException(409, "Attempt identifier already used. Reload the draft.")
             db.commit()
             return draft
-        if (draft.status != "draft" or draft.version != payload.version or draft.version != 1
-                or draft.source != "manual" or draft.extraction_status not in ("not_started", "failed")):
+        current = draft.extraction_request_id
+        ready = (draft.extraction_status in ("queued", "failed") and current == request_id if request_id
+                 else draft.extraction_status in ("not_started", "failed"))
+        if (not ready or draft.status != "draft" or draft.version != payload.version or draft.version != 1
+                or draft.source != "manual"):
             raise HTTPException(409, "Extraction requires an unchanged manual draft. Reload and review this draft.")
         if not gemini.available():
             raise gemini.ExtractionError("unavailable")
@@ -55,8 +65,8 @@ async def extract_draft(db: Session, guest_id: str, draft_id: str, payload: Extr
         reserve(db, guest_id, draft.id, attempt_id, now)
         # Serialize with a simultaneous staff save/confirmation, including on PostgreSQL.
         changed = db.execute(update(Draft).where(Draft.id == draft.id, Draft.version == payload.version,
-            Draft.status == "draft").values(extraction_status="running", extraction_attempt_id=attempt_id,
-            extraction_error=None), execution_options={"synchronize_session": False})
+            Draft.status == "draft", Draft.extraction_request_id == current).values(extraction_status="running", extraction_attempt_id=attempt_id,
+            extraction_error=None, extraction_request_id=request_id), execution_options={"synchronize_session": False})
         if changed.rowcount != 1:
             raise HTTPException(409, "Draft changed before extraction. Reload and review.")
         email = draft.original_email
@@ -82,7 +92,7 @@ async def extract_draft(db: Session, guest_id: str, draft_id: str, payload: Extr
     if attempt.status != "running" or attempt.expires_at <= now:
         error_code = "timeout"
     values = normalize(facts, workspace_customers(db, guest_id), workspace_products(db, guest_id)) if facts is not None and error_code is None else None
-    state = {"extraction_status": "failed", "extraction_error": error_code}
+    state = {"extraction_status": "queued" if request_id and error_code in TEMPORARY else "failed", "extraction_error": error_code}
     if values is not None:
         data = values.model_dump(mode="json")
         state = dict(extraction_status="succeeded", extraction_error=None, source="ai_suggestion",

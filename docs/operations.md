@@ -6,9 +6,28 @@ Deployment and maintenance notes. For local setup, see the [README](../README.md
 
 The root `render.yaml` configures a free Render web service that serves the built React app and FastAPI under one HTTPS URL. In Render, create a Blueprint from this repository's `master` branch. Supply `DATABASE_URL` from a persistent PostgreSQL provider such as Neon, with TLS enabled (`sslmode=require`); keep the connection string in Render's environment settings. Do not use Render's ephemeral local filesystem for the public database or its 30-day free database for a lasting portfolio demo.
 
-The build installs both applications. Each start runs migrations and removes expired workspaces before serving requests. HTTPS-only workspace cookies are enabled; Gemini extraction remains disabled, so visitors can use the fictional examples and manual entry without an AI key. Proxy headers are disabled until the deployment's trusted proxy addresses are verified, so visitors initially share the proxy's address limits. Configure the hourly cleanup described below against the same database before launch.
+The build installs both applications. Each start runs migrations and removes expired workspaces before serving requests. HTTPS-only workspace cookies are enabled. Gemini extraction needs `GEMINI_API_KEY` in Render's environment settings. Without it, visitors can use the fictional examples and manual entry. Proxy headers are disabled until the deployment's trusted proxy addresses are verified, so visitors initially share the proxy's address limits. Configure the hourly cleanup described below against the same database before launch.
 
 Render's free service sleeps after 15 minutes without traffic and can take about a minute to wake. After deploying, check `/api/health`, open a deep link, and complete the sample-email-to-confirmed-order flow in a fresh browser session. Copy the service's actual HTTPS URL to the GitHub repository's About → Website field and use that URL for the portfolio's **Open app** link.
+
+## Background extraction
+
+With `JOB_SERVICE_URL`, `JOB_SERVICE_KEY` and `JOB_SIGNING_SECRET` set, the page returns at once and a separate job service runs the extraction. It calls `POST /api/internal/extractions` with a signed request, and tries again after a temporary failure.
+
+- The job holds only a draft ID and a request ID. The email never leaves this app's database, except to go to Gemini.
+- A repeated request never calls Gemini twice for the same attempt, and never changes a draft that already has its result.
+- Each new attempt after a temporary failure does call Gemini, and counts towards the workspace and daily limits.
+- Staff can stop waiting and fill in the order by hand. A result that arrives later is ignored.
+- While a draft is waiting, the page also asks the job service if the job has given up.
+
+| Reply | When | What the job service does |
+|---|---|---|
+| `200` | Extracted, no longer needed, refused by Gemini, unusable output or a limit was reached | Finishes the job. The draft shows the reason |
+| `409` | An attempt is still running | Tries again |
+| `503` | Gemini timed out or is unavailable | Tries again |
+| `401`, `422` | Wrong signature, or extraction is switched off | Marks the job dead, for the operator to fix |
+
+To turn it off, remove `JOB_SERVICE_URL` and restart. Drafts that are still waiting can be stopped from their page.
 
 ## Public-access safeguards
 

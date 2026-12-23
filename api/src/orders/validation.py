@@ -34,6 +34,8 @@ def validate(values: DraftValues, customers: tuple[Customer, ...] = CUSTOMERS, c
 
     if values.customer_id not in {customer.id for customer in customers}:
         issue("customer", "customer_id", "Select an existing customer or add a new customer.")
+    elif not values.customer_confirmed:
+        issue("customer_review", "customer_id", "Compare the customer with the email and explicitly approve it.")
     if not values.delivery_address.strip():
         issue("address", "delivery_address", "Supply a delivery address.")
     elif not values.delivery_confirmed:

@@ -20,6 +20,12 @@ def save(guest, draft, **values):
     return guest.put(f"/api/orders/{draft['id']}", json=payload, headers=HEADERS)
 
 
+def save_approved(guest, draft, **values):
+    """Approve the customer, the delivery and, unless the test supplies its own lines, every line."""
+    lines = [{**line, "match_confirmed": True} for line in draft["values"]["lines"]]
+    return save(guest, draft, **{"lines": lines, "customer_confirmed": True, "delivery_confirmed": True, **values})
+
+
 def test_manual_draft_preserves_email_and_initial_values(guest):
     draft = guest.post("/api/orders", json={"email": "  <script>alert(1)</script> customer text\n "}, headers=HEADERS).json()
     assert draft["original_email"] == "  <script>alert(1)</script> customer text\n "
@@ -81,6 +87,13 @@ def test_save_updates_and_removes_multiple_lines(guest):
     second = save(guest, first, lines=[lines[0]]).json()
     assert len(second["values"]["lines"]) == 1
     assert save(guest, second, lines=[]).json()["validation"]["can_confirm"] is False
+
+
+def test_samples_arrive_with_nothing_approved(guest):
+    for sample in SAMPLES:
+        values = create_sample(guest, sample.id)["values"]
+        assert not values["customer_confirmed"] and not values["delivery_confirmed"]
+        assert not any(line["match_confirmed"] for line in values["lines"])
 
 
 def test_listing_orders_takes_the_same_queries_for_any_number(guest, app):

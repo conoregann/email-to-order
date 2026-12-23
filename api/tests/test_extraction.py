@@ -49,7 +49,7 @@ def test_provenance_save_confirm_and_lost_response(guest, provider):
     assert provider.await_count == 1
     assert extract(guest, result).status_code == 409
     values = result["values"]
-    values["delivery_confirmed"] = True
+    values["delivery_confirmed"] = values["customer_confirmed"] = True
     values["lines"][0]["match_confirmed"] = True
     values["lines"][0]["quantity"] = "3"
     edited = save(guest, result, **values).json()
@@ -132,7 +132,7 @@ def test_duplicate_running_and_late_result_cannot_overwrite_save(guest, provider
         if confirm_during:
             from src.integrations.matching import normalize
             values = normalize(Extraction(**FACTS)).model_dump(mode="json")
-            values["delivery_confirmed"] = True
+            values["delivery_confirmed"] = values["customer_confirmed"] = True
             values["lines"][0]["match_confirmed"] = True
             saved = save(guest, draft, **values).json()
             assert confirm(guest, saved).status_code == 200

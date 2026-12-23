@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from src.orders.schemas import DraftValues, LineValues
 from src.orders.validation import quantity_options, validate
-from test_drafts import HEADERS, create_sample, save
+from test_drafts import HEADERS, create_sample, save, save_approved
 from test_confirmation import confirm
 
 
@@ -34,7 +34,7 @@ def test_no_rounding_suggestion_for_exact_or_unresolved_inputs(quantity, unit, s
 
 
 def test_pending_resolution_blocks_otherwise_valid_quantity():
-    values = DraftValues(customer_id="meadow-deli", delivery_address="8 Meadow Road", delivery_confirmed=True,
+    values = DraftValues(customer_id="meadow-deli", delivery_address="8 Meadow Road", customer_confirmed=True, delivery_confirmed=True,
                          lines=[LineValues(sku="CUP-12OZ-50", quantity="2", quantity_unit="case", match_confirmed=True,
                                            quantity_resolution=resolution("needs_clarification"))])
     assert "quantity_clarification" in {issue["code"] for issue in validate(values)["issues"]}
@@ -57,7 +57,7 @@ def test_changed_product_or_quantity_invalidates_resolution(patch):
 def test_clarification_survives_save_reload_and_resolution_is_frozen(guest):
     draft = create_sample(guest, "quantity")
     line = {**draft["values"]["lines"][0], "quantity_resolution": resolution("needs_clarification", approved_quantity=None, approved_unit="unknown", approved_sku=None)}
-    pending = save(guest, draft, lines=[line], delivery_confirmed=True).json()
+    pending = save_approved(guest, draft, lines=[line]).json()
     reloaded = guest.get(f"/api/orders/{draft['id']}").json()
     assert reloaded["values"] == pending["values"]
     assert guest.get("/api/orders").json()["items"][0]["values"]["lines"][0]["quantity_resolution"]["status"] == "needs_clarification"
@@ -83,7 +83,7 @@ def test_rounding_does_not_bypass_stock_limits(guest):
     assert response.status_code == 200
     assert response.json()["suggestion"]["cases"] == 9
     line.update(quantity="9", quantity_unit="case", quantity_resolution=resolution(approved_quantity="9"))
-    updated = save(guest, draft, lines=[line], delivery_confirmed=True).json()
+    updated = save_approved(guest, draft, lines=[line]).json()
     assert "stock" in {issue["code"] for issue in updated["validation"]["issues"]}
     assert confirm(guest, updated).status_code == 422
 

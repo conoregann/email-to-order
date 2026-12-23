@@ -12,13 +12,13 @@ from src.orders.validation import validate
 from src.customers.service import workspace_customers
 from src.catalogue.service import workspace_products
 
-# Saved manual values, not AI extraction. Addresses always require staff confirmation.
+# Saved manual values, not AI extraction. Staff approve every one of them.
 SAMPLE_VALUES = {
-    "straightforward": {"customer_id": "harbour-cafe", "delivery_address": "12 Quay Street, Demo Town, Ireland", "lines": [{"requested_product": "OAT-1L-06", "sku": "OAT-1L-06", "match_confirmed": True, "quantity": "2", "quantity_unit": "case"}]},
+    "straightforward": {"customer_id": "harbour-cafe", "delivery_address": "12 Quay Street, Demo Town, Ireland", "lines": [{"requested_product": "OAT-1L-06", "sku": "OAT-1L-06", "quantity": "2", "quantity_unit": "case"}]},
     "ambiguous": {"customer_id": "harbour-cafe", "delivery_address": "12 Quay Street, Demo Town, Ireland", "lines": [{"requested_product": "oat milk", "quantity": "3", "quantity_unit": "case"}]},
-    "missing-address": {"customer_id": "harbour-cafe", "lines": [{"requested_product": "COF-1KG-06", "sku": "COF-1KG-06", "match_confirmed": True, "quantity": "1", "quantity_unit": "case"}]},
-    "quantity": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "match_confirmed": True, "quantity": "75", "quantity_unit": "unit"}]},
-    "stock": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "match_confirmed": True, "quantity": "20", "quantity_unit": "case"}]},
+    "missing-address": {"customer_id": "harbour-cafe", "lines": [{"requested_product": "COF-1KG-06", "sku": "COF-1KG-06", "quantity": "1", "quantity_unit": "case"}]},
+    "quantity": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "quantity": "75", "quantity_unit": "unit"}]},
+    "stock": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "quantity": "20", "quantity_unit": "case"}]},
 }
 
 

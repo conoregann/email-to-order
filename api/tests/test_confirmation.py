@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from src.orders.models import ConfirmedOrder
 from src.catalogue.service import PRODUCTS
-from test_drafts import HEADERS, create_sample, save
+from test_drafts import HEADERS, create_sample, save, save_approved
 
 
 def confirm(guest, draft):
@@ -12,13 +12,13 @@ def confirm(guest, draft):
 
 def ready(guest, sample="straightforward"):
     draft = create_sample(guest, sample)
-    return save(guest, draft, delivery_confirmed=True).json()
+    return save_approved(guest, draft).json()
 
 
 def test_confirmation_rechecks_and_retries_without_duplicates(guest, app):
     blocked = create_sample(guest)
     assert confirm(guest, blocked).status_code == 422
-    draft = save(guest, blocked, delivery_confirmed=True).json()
+    draft = save_approved(guest, blocked).json()
     assert confirm(guest, blocked).status_code == 409
     first = confirm(guest, draft)
     assert first.status_code == 200, first.text
@@ -74,9 +74,10 @@ def test_seeded_issues_can_be_corrected_and_confirmed(guest):
         assert confirm(guest, draft).status_code == 422
         values = draft["values"]
         values["delivery_address"] = values["delivery_address"] or "12 Quay Street, Demo Town, Ireland"
-        values["delivery_confirmed"] = True
+        values["delivery_confirmed"] = values["customer_confirmed"] = True
+        values["lines"][0]["match_confirmed"] = True
         if sample == "ambiguous":
-            values["lines"][0].update(sku="OAT-1L-06", match_confirmed=True)
+            values["lines"][0]["sku"] = "OAT-1L-06"
         elif sample == "quantity":
             values["lines"][0]["quantity"] = "100"
         elif sample == "stock":

@@ -23,11 +23,11 @@ def test_migration_round_trip_and_model_alignment(app):
 
 
 def test_legacy_drafts_survive_upgrade(guest, app):
-    from test_drafts import create_sample
+    from test_drafts import create_sample, save_approved
     from test_confirmation import confirm
     from test_drafts import save
     draft = create_sample(guest)
-    ready = save(guest, create_sample(guest), delivery_confirmed=True).json()
+    ready = save_approved(guest, create_sample(guest)).json()
     confirmed = confirm(guest, ready).json()
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     config.attributes["database_url"] = app.state.engine.url.render_as_string(hide_password=False)

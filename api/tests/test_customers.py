@@ -3,7 +3,7 @@ import pytest
 from src.customers.service import workspace_customers
 from src.integrations.matching import normalize
 from src.integrations.schemas import Extraction
-from test_drafts import HEADERS, create_sample, save
+from test_drafts import HEADERS, create_sample, save, save_approved
 from test_confirmation import confirm
 from test_gemini import FACTS
 
@@ -21,7 +21,7 @@ def test_customer_persists_and_can_confirm_order(guest, app):
     with TestClient(app) as reopened:
         reopened.cookies.update(guest.cookies)
         assert customer in reopened.get('/api/customers').json()
-    draft = save(guest, create_sample(guest), customer_id=customer['id'], delivery_confirmed=True).json()
+    draft = save_approved(guest, create_sample(guest), customer_id=customer['id']).json()
     assert draft['validation']['can_confirm']
     result = confirm(guest, draft)
     assert result.status_code == 200, result.text
@@ -38,7 +38,7 @@ def test_customer_is_private_and_requires_workspace_and_header(guest, app):
         assert customer not in stranger.get('/api/customers').json()
         stranger.post('/api/auth/guest', headers=HEADERS)
         assert customer not in stranger.get('/api/customers').json()
-        draft = save(stranger, create_sample(stranger), customer_id=customer['id'], delivery_confirmed=True).json()
+        draft = save_approved(stranger, create_sample(stranger), customer_id=customer['id']).json()
         assert not draft['validation']['can_confirm']
         assert confirm(stranger, draft).status_code == 422
     assert guest.get('/api/customers').headers['cache-control'] == 'no-store'

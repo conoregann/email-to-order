@@ -12,6 +12,8 @@ class Draft(Base):
     extraction_status: Mapped[str] = mapped_column(String(16), default="not_started", server_default="not_started")
     extraction_attempt_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     extraction_error: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    # Set while a background job owns the extraction. A job for any other request is out of date.
+    extraction_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     source: Mapped[str] = mapped_column(String(40))
     values: Mapped[dict] = mapped_column(JSON)
     version: Mapped[int] = mapped_column(default=1)

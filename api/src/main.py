@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from src.config import ROOT, settings
 from src.safeguards import PublicAccessMiddleware
 from src.orders.router import router as orders_router
+from src.orders.jobs import router as jobs_router
 from src.customers.router import router as customers_router
 from src.catalogue.router import router as catalogue_router
 
@@ -22,7 +23,7 @@ def create_app(dist: Path | None = None, db_url: str | None = None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    for router in (auth_router, orders_router, customers_router, catalogue_router):
+    for router in (auth_router, orders_router, jobs_router, customers_router, catalogue_router):
         app.include_router(router, prefix="/api")
 
     build = (dist or ROOT / "app" / "dist").resolve()

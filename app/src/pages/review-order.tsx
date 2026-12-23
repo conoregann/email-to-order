@@ -14,7 +14,7 @@ import { editOrderLine } from '../lib/quantity-resolution'
 import { sendJson } from '../lib/api'
 import { availableStep, canContinueReview, initialProgress, reviewReducer, type ReviewStep } from '../lib/review-flow'
 import { useResource } from '../lib/use-resource'
-import { money, type Customer, type Line, type Order, type Product, type Values } from '../lib/types'
+import { isExtracting, money, type Customer, type Line, type Order, type Product, type Values } from '../lib/types'
 
 export function ReviewOrder() {
   const { orderId } = useParams()
@@ -41,7 +41,7 @@ function DraftEditor({ order, customers, onCustomersChange, products, onProducts
   const [saved, setSaved] = useState('Saved')
   const navigate = useNavigate()
   const dirty = JSON.stringify(values) !== JSON.stringify(order.values)
-  const locked = busy || extracting
+  const locked = busy || extracting || isExtracting(order)
   const customer = customers.find(customer => customer.id === values.customer_id)
   const unlocked = availableStep(progress)
   const approvalValues = { ...values, lines: values.lines.map((line, index) => ({ ...line, match_confirmed: line.match_confirmed && lineApprovals[index] })) }

@@ -2,6 +2,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 from src.auth.models import GuestSession
 from src.auth.service import current_guest, require_browser_header
 from src.database import get_db
@@ -14,6 +15,7 @@ from src.orders.validation import quantity_options
 from src.integrations.gemini import available
 from src.catalogue.service import workspace_products
 from src.orders.extraction import ExtractDraft, extract_draft
+from src.orders import jobs
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 router.add_api_route("/samples", list_samples, response_model=list[SampleEmail], methods=["GET"])
@@ -24,11 +26,21 @@ def extraction_config():
 
 @router.post("/{draft_id}/extract", dependencies=[Depends(require_browser_header)])
 async def extract_order(draft_id: str, payload: ExtractDraft, guest: GuestSession = Depends(current_guest), db: Session = Depends(get_db)):
+    if jobs.enabled():
+        return draft_response(db, await run_in_threadpool(jobs.start, db, guest.id, draft_id, payload))
     draft = await extract_draft(db, guest.id, draft_id, payload)
     result = draft_response(db, draft)
     attempt = db.get(ExtractionAttempt, str(payload.attempt_id))
     result["requested_attempt"] = {"id": attempt.id, "status": attempt.status, "error": attempt.error}
     return result
+
+@router.post("/{draft_id}/check-extraction", dependencies=[Depends(require_browser_header)])
+def check_extraction(draft_id: str, guest: GuestSession = Depends(current_guest), db: Session = Depends(get_db)):
+    return draft_response(db, jobs.check(db, owned_draft(db, guest.id, draft_id)))
+
+@router.post("/{draft_id}/cancel-extraction", dependencies=[Depends(require_browser_header)])
+def cancel_extraction(draft_id: str, guest: GuestSession = Depends(current_guest), db: Session = Depends(get_db)):
+    return draft_response(db, jobs.cancel(db, owned_draft(db, guest.id, draft_id)))
 
 @router.get("")
 def list_orders(response: Response, guest: GuestSession = Depends(current_guest), db: Session = Depends(get_db),

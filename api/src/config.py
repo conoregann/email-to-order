@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     extraction_guest_limit: int = Field(default=5, ge=1, le=5)
     extraction_daily_limit: int = Field(default=25, ge=1, le=25)
     extraction_timeout_seconds: int = Field(default=30, ge=1, le=60)
+    # Extraction runs as a background job when the URL is set.
+    job_service_url: str = ""
+    job_service_key: str = ""
+    job_signing_secret: str = ""
     request_body_limit: int = Field(default=131072, ge=1, le=131072)
     api_address_limit: int = Field(default=120, ge=1, le=120)
     api_global_limit: int = Field(default=1200, ge=1, le=1200)

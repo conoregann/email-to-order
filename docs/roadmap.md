@@ -15,7 +15,7 @@ The email-to-order workflow is built, tested and [hosted](https://email-to-order
 
 - [ ] Record the Gemini project's request and token limits, and check its billing settings.
 - [ ] Lower the application's own limits if the project's are smaller.
-- [ ] Check `EXTRACTION_ENABLED` in `render.yaml`. It is `true`, so applying the Blueprint would turn extraction on.
+- [ ] Set `EXTRACTION_ENABLED` to `true` in `render.yaml` when the two steps above are done.
 
 ## Second release
 

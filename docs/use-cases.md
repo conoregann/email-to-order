@@ -6,7 +6,7 @@ Orders are one example of a wider pattern: **someone writes in plain language, a
 
 ## Where it fits
 
-| Desk | Email becomes | Checked against | Typical loose end |
+| Desk | Email becomes | Checked against | Typical question |
 | --- | --- | --- | --- |
 | Wholesale orders (built) | Order | Customers, catalogue, stock | Which oat milk? |
 | Property repairs | Work order | Tenancies, contractors | No access time |
@@ -24,7 +24,7 @@ Health, legal and hiring emails need much stronger privacy and review rules than
 | Stays the same | Changes for each desk |
 | --- | --- |
 | The original email, kept unchanged | The fields to find |
-| Evidence and threads | The lists to match against |
+| Evidence, and lines to it | The lists to match against |
 | Approve, edit and ask the customer | The checks before confirming |
 | The confirmed record, which cannot change | What confirming does next |
 | Workspaces, limits and background extraction | Names and wording |

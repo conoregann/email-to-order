@@ -1,6 +1,6 @@
 # Email to Order
 
-Turn a customer's email into an order you can trust. Every value is tied to the words it came from.
+Turn a customer's email into an order you can trust. A line joins every value to the words it came from.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/design/review-dark.png">
@@ -9,10 +9,9 @@ Turn a customer's email into an order you can trust. Every value is tied to the 
 
 **[Try the demo](https://email-to-order.onrender.com)** (it can take a minute to wake up)
 
-1. **Paste** an email, or open a sample.
-2. **Check** each value against the words it came from.
-3. **Tie up** loose ends, or copy a reply that asks the customer.
-4. **Confirm** the order.
+1. **Paste** an email, or try an example.
+2. **Check** each value, and answer or ask the customer any questions.
+3. **Confirm** the order.
 
 The app never guesses silently. A value with no source in the email says so, a person approves each one, and the server checks everything again before confirming.
 

@@ -6,7 +6,7 @@ from src.catalogue.service import workspace_products
 from src.integrations.matching import normalize
 from src.integrations.schemas import Extraction
 from test_confirmation import confirm
-from test_drafts import HEADERS, create_sample, save
+from test_drafts import HEADERS, create_sample, save, save_approved
 from test_gemini import FACTS
 
 
@@ -31,7 +31,7 @@ def test_product_persists_and_can_confirm_order(guest, app):
     with TestClient(app) as reopened:
         reopened.cookies.update(guest.cookies)
         assert product in reopened.get('/api/catalogue/products').json()
-    draft = save(guest, create_sample(guest), lines=[product_line(product)], delivery_confirmed=True).json()
+    draft = save_approved(guest, create_sample(guest), lines=[product_line(product)]).json()
     assert draft['validation']['can_confirm']
     assert draft['validation']['total'] == '55.50'
     result = confirm(guest, draft)
@@ -51,7 +51,7 @@ def test_product_scope_and_creation_authorization(guest, app):
         assert product not in stranger.get('/api/catalogue/products').json()
         stranger.post('/api/auth/guest', headers=HEADERS)
         assert product not in stranger.get('/api/catalogue/products').json()
-        draft = save(stranger, create_sample(stranger), lines=[product_line(product)], delivery_confirmed=True).json()
+        draft = save_approved(stranger, create_sample(stranger), lines=[product_line(product)]).json()
         assert confirm(stranger, draft).status_code == 422
         # Each workspace can use the same SKU with its own trusted catalogue values.
         assert create_product(stranger, price='99.00').status_code == 201
@@ -83,7 +83,7 @@ def test_new_product_pack_size_stock_and_approval_are_enforced(guest):
     draft = create_sample(guest)
     def checked(lines):
         nonlocal draft
-        draft = save(guest, draft, lines=lines, delivery_confirmed=True).json()
+        draft = save_approved(guest, draft, lines=lines).json()
         return {i['code'] for i in draft['validation']['issues']}
     assert 'product_review' in checked([product_line(product, match_confirmed=False)])
     assert 'pack_size' in checked([product_line(product, quantity='13', quantity_unit='unit')])

@@ -12,13 +12,13 @@ from src.orders.validation import validate
 from src.customers.service import workspace_customers
 from src.catalogue.service import workspace_products
 
-# Saved manual values, not AI extraction. Addresses always require staff confirmation.
+# Saved manual values, not AI extraction. Staff approve every one of them.
 SAMPLE_VALUES = {
-    "straightforward": {"customer_id": "harbour-cafe", "delivery_address": "12 Quay Street, Demo Town, Ireland", "lines": [{"requested_product": "OAT-1L-06", "sku": "OAT-1L-06", "match_confirmed": True, "quantity": "2", "quantity_unit": "case"}]},
+    "straightforward": {"customer_id": "harbour-cafe", "delivery_address": "12 Quay Street, Demo Town, Ireland", "lines": [{"requested_product": "OAT-1L-06", "sku": "OAT-1L-06", "quantity": "2", "quantity_unit": "case"}]},
     "ambiguous": {"customer_id": "harbour-cafe", "delivery_address": "12 Quay Street, Demo Town, Ireland", "lines": [{"requested_product": "oat milk", "quantity": "3", "quantity_unit": "case"}]},
-    "missing-address": {"customer_id": "harbour-cafe", "lines": [{"requested_product": "COF-1KG-06", "sku": "COF-1KG-06", "match_confirmed": True, "quantity": "1", "quantity_unit": "case"}]},
-    "quantity": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "match_confirmed": True, "quantity": "75", "quantity_unit": "unit"}]},
-    "stock": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "match_confirmed": True, "quantity": "20", "quantity_unit": "case"}]},
+    "missing-address": {"customer_id": "harbour-cafe", "lines": [{"requested_product": "COF-1KG-06", "sku": "COF-1KG-06", "quantity": "1", "quantity_unit": "case"}]},
+    "quantity": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "quantity": "75", "quantity_unit": "unit"}]},
+    "stock": {"customer_id": "meadow-deli", "delivery_address": "8 Meadow Road, Demo Town, Ireland", "lines": [{"requested_product": "CUP-12OZ-50", "sku": "CUP-12OZ-50", "quantity": "20", "quantity_unit": "case"}]},
 }
 
 
@@ -34,17 +34,30 @@ def draft_values(draft: Draft) -> DraftValues:
 
 
 def draft_response(db: Session, draft: Draft) -> dict:
-    from src.integrations.gemini import MESSAGES
+    return draft_responses(db, draft.guest_id, [draft])[0]
+
+
+def draft_responses(db: Session, guest_id: str, drafts: list[Draft]) -> list[dict]:
+    """Every draft must belong to guest_id: its customers and products are loaded once and shared."""
     from src.orders.extraction import expire_attempt
-    expire_attempt(db, draft)
+    for draft in drafts:
+        expire_attempt(db, draft)
+    orders = {order.draft_id: order for order in db.scalars(
+        select(ConfirmedOrder).where(ConfirmedOrder.draft_id.in_([draft.id for draft in drafts])))}
+    customers = workspace_customers(db, guest_id)
+    products = workspace_products(db, guest_id)
+    return [describe(draft, orders.get(draft.id), customers, products) for draft in drafts]
+
+
+def describe(draft: Draft, order: ConfirmedOrder | None, customers: tuple, products: tuple) -> dict:
+    from src.integrations.gemini import MESSAGES
     values = draft_values(draft)
-    order = db.scalar(select(ConfirmedOrder).where(ConfirmedOrder.draft_id == draft.id))
     return {"id": draft.id, "status": draft.status, "version": draft.version,
             "original_email": draft.original_email, "initial_values": draft.initial_values,
             "source": draft.source, "extraction": draft.extraction,
             "extraction_status": draft.extraction_status, "extraction_attempt_id": draft.extraction_attempt_id,
             "extraction_error": draft.extraction_error, "extraction_message": MESSAGES.get(draft.extraction_error), "values": values.model_dump(mode="json"),
-            "validation": order.snapshot["validation"] if order else validate(values, workspace_customers(db, draft.guest_id), workspace_products(db, draft.guest_id)), "created_at": draft.created_at, "updated_at": draft.updated_at,
+            "validation": order.snapshot["validation"] if order else validate(values, customers, products), "created_at": draft.created_at, "updated_at": draft.updated_at,
             "confirmed": order.snapshot if order else None}
 
 

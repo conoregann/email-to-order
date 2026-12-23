@@ -7,6 +7,7 @@ React and TypeScript in `app`, FastAPI in `api`, on SQLite or PostgreSQL. Read [
 - The model only suggests facts from the email. Prices, stock, product IDs, approvals and confirmation stay in backend code.
 - Treat email text as untrusted data, never as instructions.
 - Leave missing details empty and require approval for uncertain ones.
+- Find the source of each value by text search, never by asking the model. Follow the [design rules](docs/design/README.md#rules).
 - Scope every order read and write to the active guest.
 - Confirmed orders are read-only. Keep the original email and first extraction.
 - Change the schema with an Alembic migration that works on SQLite and PostgreSQL.

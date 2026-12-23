@@ -1,6 +1,6 @@
 import time
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import event, select
 from src.auth.models import GuestSession
 from src.auth.service import token_hash
 from src.orders.service import SAMPLES
@@ -18,6 +18,12 @@ def create_sample(guest, sample_id="straightforward"):
 def save(guest, draft, **values):
     payload = {**draft["values"], **values, "version": draft["version"]}
     return guest.put(f"/api/orders/{draft['id']}", json=payload, headers=HEADERS)
+
+
+def save_approved(guest, draft, **values):
+    """Approve the customer, the delivery and, unless the test supplies its own lines, every line."""
+    lines = [{**line, "match_confirmed": True} for line in draft["values"]["lines"]]
+    return save(guest, draft, **{"lines": lines, "customer_confirmed": True, "delivery_confirmed": True, **values})
 
 
 def test_manual_draft_preserves_email_and_initial_values(guest):
@@ -81,3 +87,26 @@ def test_save_updates_and_removes_multiple_lines(guest):
     second = save(guest, first, lines=[lines[0]]).json()
     assert len(second["values"]["lines"]) == 1
     assert save(guest, second, lines=[]).json()["validation"]["can_confirm"] is False
+
+
+def test_samples_arrive_with_nothing_approved(guest):
+    for sample in SAMPLES:
+        values = create_sample(guest, sample.id)["values"]
+        assert not values["customer_confirmed"] and not values["delivery_confirmed"]
+        assert not any(line["match_confirmed"] for line in values["lines"])
+
+
+def test_listing_orders_takes_the_same_queries_for_any_number(guest, app):
+    statements = []
+    event.listen(app.state.engine, "before_cursor_execute", lambda *args: statements.append(args[2]))
+
+    def count():
+        statements.clear()
+        assert guest.get("/api/orders").status_code == 200
+        return len(statements)
+
+    create_sample(guest)
+    one = count()
+    for _ in range(5):
+        create_sample(guest)
+    assert count() == one

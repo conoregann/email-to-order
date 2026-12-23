@@ -6,7 +6,18 @@ from src.orders.drafts import SAMPLE_VALUES
 
 
 def valid_values():
-    return DraftValues(**{**SAMPLE_VALUES["straightforward"], "delivery_confirmed": True})
+    values = DraftValues(**{**SAMPLE_VALUES["straightforward"], "customer_confirmed": True, "delivery_confirmed": True})
+    values.lines[0].match_confirmed = True
+    return values
+
+
+@pytest.mark.parametrize("field,code", [("customer_confirmed", "customer_review"), ("delivery_confirmed", "address_review")])
+def test_each_approval_is_required(field, code):
+    values = valid_values()
+    setattr(values, field, False)
+    result = validate(values)
+    assert not result["can_confirm"]
+    assert [issue["code"] for issue in result["issues"]] == [code]
 
 
 def test_exact_prices_address_review_and_date_warning():

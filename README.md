@@ -1,23 +1,25 @@
 # Email to Order
 
-Turn customer emails into order drafts. Check the details, fix any issues and confirm the order.
+Turn a customer's email into an order you can trust. A line joins every value to the words it came from.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/design/review-dark.png">
+  <img src="docs/design/review.png" alt="A customer email beside its order. Lines join each order value to the words in the email.">
+</picture>
 
 **[Try the demo](https://email-to-order.onrender.com)** (it can take a minute to wake up)
 
-![Reviewing an order draft beside the original email](docs/screenshots/review-desktop.png)
+1. **Paste** an email, or try an example.
+2. **Check** each value, and answer or ask the customer any questions.
+3. **Confirm** the order.
 
-1. Paste an email or choose a sample.
-2. Review the draft beside the original email.
-3. Fix anything that is missing or unclear.
-4. Confirm the order.
+The app never guesses silently. A value with no source in the email says so, a person approves each one, and the server checks everything again before confirming.
 
-The app never guesses silently: uncertain products, quantities and addresses need approval, and the backend checks every order again before it is confirmed.
-
-This is a demo for a fictional distributor. Stock is simulated and no emails are sent. Use fictional data only.
+This is a demo with a fictional distributor and simulated stock. No emails are sent. Use fictional data only.
 
 ## Run locally
 
-Requires Node.js 22.12+ and Python 3.12+. On macOS or Linux, from the repository root:
+You need Node.js 22.12+ and Python 3.12+. From the repository root on macOS or Linux:
 
 ```sh
 cp .env.example .env
@@ -32,24 +34,15 @@ cd api
 
 Open [127.0.0.1:8000](http://127.0.0.1:8000). It uses SQLite and needs no AI key.
 
-## Configuration
-
-Settings live in `.env`. [Development](docs/development.md#configuration) covers PostgreSQL and optional Gemini extraction, which is off by default.
-
-## Structure
-
-| Path | Contents |
-| --- | --- |
-| `app` | React and TypeScript interface |
-| `api` | FastAPI backend, migrations and tests |
-| `docs` | Guides, roadmap and archive |
-
-## Documentation
+## Learn more
 
 | Read | To learn |
 | --- | --- |
-| [Development](docs/development.md) | Settings, AI setup and tests |
+| [Design](docs/design/README.md) | Why it looks and works this way, and concept screens |
+| [Use cases](docs/use-cases.md) | How the same idea fits other work |
+| [Improvements](docs/improvements.md) | What got better, and what should be next |
+| [Development](docs/development.md) | Settings, optional Gemini extraction and tests |
 | [Operations](docs/operations.md) | Hosting, limits and cleanup |
 | [Roadmap](docs/roadmap.md) | What is left to do |
 
-[Security](SECURITY.md) · [MIT licence](LICENSE)
+React and TypeScript in `app`, FastAPI in `api`, on SQLite or PostgreSQL. [Security](SECURITY.md) · [MIT licence](LICENSE)

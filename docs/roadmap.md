@@ -2,6 +2,8 @@
 
 The email-to-order workflow is built, tested and [hosted](https://email-to-order.onrender.com). Live AI extraction is off in the hosted demo.
 
+[Improvements](improvements.md) explains what is worth doing and why. [Use cases](use-cases.md) looks further ahead.
+
 ## Hosted demo
 
 - [ ] Confirm that hourly [cleanup](operations.md#expired-workspace-cleanup) runs. Render only cleans up when the service starts.
@@ -13,9 +15,12 @@ The email-to-order workflow is built, tested and [hosted](https://email-to-order
 
 - [ ] Record the Gemini project's request and token limits, and check its billing settings.
 - [ ] Lower the application's own limits if the project's are smaller.
+- [ ] Set `EXTRACTION_ENABLED` to `true` in `render.yaml` when the two steps above are done.
 
 ## Second release
 
+- [ ] Browser test from sample to confirmed order.
+- [ ] Known facts filled in without AI.
 - [ ] GitHub sign-in.
 - [ ] Real confirmation emails through Resend.
 

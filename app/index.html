@@ -3,18 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f4ef" />
-    <script>
-      (() => {
-        let theme = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        try {
-          const saved = localStorage.getItem('email-to-order-theme')
-          if (saved === 'light' || saved === 'dark') theme = saved
-        } catch { /* Use the default theme when storage is unavailable. */ }
-        document.documentElement.dataset.theme = theme
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#17191b' : '#f4f4ef'
-      })()
-    </script>
+    <meta name="description" content="Turn a customer email into an order you can check. Every value is tied to the words it came from." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
     <title>Email to Order</title>
   </head>
   <body>

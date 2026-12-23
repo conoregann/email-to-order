@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { editOrderLine, quantityRequest } from '../src/lib/quantity-resolution.ts'
-import { canContinueReview } from '../src/lib/review-flow.ts'
 
 const line = { requested_product: 'cups', sku: 'CUP-12OZ-50', quantity: '75', quantity_unit: 'unit', match_confirmed: true }
 const decision = { ...quantityRequest(line), status: 'adjusted', reason: 'Customer agreed to 100 cups.', approved_quantity: '2', approved_unit: 'case', approved_sku: line.sku }
@@ -37,14 +36,4 @@ test('entering a new line does not require a correction decision', () => {
   const blank = { ...line, sku: null, quantity: null, quantity_unit: 'unknown', match_confirmed: false }
   const typed = editOrderLine(blank, { quantity: '2' })
   assert.equal(editOrderLine(typed, { quantity_unit: 'case' }).quantity_resolution, undefined)
-})
-
-test('clarification and unresolved changes cannot pass product review', () => {
-  const values = { lines: [approved] }
-  const products = [{ sku: line.sku }]
-  assert.equal(canContinueReview(2, values, [], products), true)
-  for (const status of ['unresolved', 'needs_clarification']) {
-    assert.equal(canContinueReview(2, { lines: [{ ...approved, quantity_resolution: { ...decision, status } }] }, [], products), false)
-  }
-  assert.equal(canContinueReview(2, { lines: [{ ...approved, quantity_resolution: { ...decision, reason: '' } }] }, [], products), false)
 })

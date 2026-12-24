@@ -69,8 +69,12 @@ class PublicAccessMiddleware:
         if scope["type"] != "http" or not (scope["path"] == "/api" or scope["path"].startswith("/api/")):
             return await self.app(scope, receive, send)
         try:
-            # Never trust caller-supplied forwarding headers. Uvicorn must also be
-            # configured to trust only the deployment's actual reverse proxy.
+            # Never trust forwarding headers that a caller could supply. Every
+            # limit uses this address, so routes read it from the scope too.
+            wanted = settings.client_address_header.lower().encode()
+            for name, value in scope["headers"]:
+                if wanted and name.lower() == wanted:
+                    scope = {**scope, "client": (value.decode("latin-1"), 0)}
             address = scope.get("client", ("unknown", 0))[0]
             await run_in_threadpool(self.rate_request, address)
             for name, value in scope["headers"]:

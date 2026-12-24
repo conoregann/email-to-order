@@ -25,7 +25,7 @@ In order of value for the effort.
 ### Security
 
 1. **Turn on GitHub secret scanning, push protection and Dependabot.** They are free for public repositories and are currently off.
-2. **Verify the proxy addresses.** Until then, all hosted visitors share one limit of 120 requests a minute. Saving as you go makes that easier to reach.
+2. **Set `CLIENT_ADDRESS_HEADER` in Render.** Until then, all hosted visitors share one limit of five new workspaces an hour and 120 requests a minute.
 3. **Offer private vulnerability reporting** on GitHub in place of a public contact issue.
 4. **Sign in** before any real customer data is used. A guest cookie is right for a demo and nothing more.
 

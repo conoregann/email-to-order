@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     job_service_url: str = ""
     job_service_key: str = ""
     job_signing_secret: str = ""
+    # Set only behind a proxy that replaces or refuses this header when visitors send it.
+    client_address_header: str = ""
     request_body_limit: int = Field(default=131072, ge=1, le=131072)
     api_address_limit: int = Field(default=120, ge=1, le=120)
     api_global_limit: int = Field(default=1200, ge=1, le=1200)

@@ -9,7 +9,7 @@ The email-to-order workflow is built, tested and [hosted](https://email-to-order
 - [ ] Confirm that hourly [cleanup](operations.md#expired-workspace-cleanup) runs. Render only cleans up when the service starts.
 - [ ] Set up database backups and test a restore.
 - [ ] Add uptime and error monitoring.
-- [ ] Verify the trusted proxy addresses. Until then, visitors share one address limit.
+- [ ] Set `CLIENT_ADDRESS_HEADER` in Render and confirm that visitors have [separate limits](operations.md#public-access-safeguards).
 
 ## Before turning on live extraction
 

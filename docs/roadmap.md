@@ -1,6 +1,6 @@
 # Roadmap
 
-The email-to-order workflow is built, tested and [hosted](https://email-to-order.onrender.com). Live AI extraction is off in the hosted demo.
+The email-to-order workflow is built, tested and [hosted](https://email-to-order.onrender.com). Live AI extraction is on in the hosted demo, with a limit of 25 a day.
 
 [Improvements](improvements.md) explains what is worth doing and why. [Use cases](use-cases.md) looks further ahead.
 
@@ -9,13 +9,13 @@ The email-to-order workflow is built, tested and [hosted](https://email-to-order
 - [ ] Confirm that hourly [cleanup](operations.md#expired-workspace-cleanup) runs. Render only cleans up when the service starts.
 - [ ] Set up database backups and test a restore.
 - [ ] Add uptime and error monitoring.
-- [ ] Set `CLIENT_ADDRESS_HEADER` in Render and confirm that visitors have [separate limits](operations.md#public-access-safeguards).
+- [x] Set `CLIENT_ADDRESS_HEADER` in Render and confirm that visitors have [separate limits](operations.md#public-access-safeguards). Confirmed on 24 December 2026.
 
-## Before turning on live extraction
+## Live extraction
 
 - [ ] Record the Gemini project's request and token limits, and check its billing settings.
 - [ ] Lower the application's own limits if the project's are smaller.
-- [ ] Set `EXTRACTION_ENABLED` to `true` in `render.yaml` when the two steps above are done.
+- [x] Set `EXTRACTION_ENABLED` to `true` in `render.yaml`.
 
 ## Second release
 

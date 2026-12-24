@@ -55,6 +55,30 @@ def test_api_rate_survives_cookie_churn_headers_and_restart(client, app, monkeyp
         assert int(response.headers["Retry-After"]) > 0
 
 
+def test_visitors_behind_a_proxy_have_their_own_limits(client, monkeypatch):
+    monkeypatch.setattr(settings, "client_address_header", "CF-Connecting-IP")
+    monkeypatch.setattr(settings, "guest_address_limit", 1)
+    monkeypatch.setattr(settings, "api_address_limit", 3)
+
+    def start(address, **headers):
+        client.cookies.clear()
+        return client.post("/api/auth/guest", headers=HEADERS | {"CF-Connecting-IP": address} | headers).status_code
+
+    assert start("203.0.113.1") == 200
+    assert start("203.0.113.1", **{"X-Forwarded-For": "198.51.100.9"}) == 429
+    assert start("203.0.113.2") == 200
+    assert client.get("/api/health", headers={"CF-Connecting-IP": "203.0.113.1"}).status_code == 200
+    assert client.get("/api/health", headers={"CF-Connecting-IP": "203.0.113.1"}).status_code == 429
+    assert client.get("/api/health", headers={"CF-Connecting-IP": "203.0.113.2"}).status_code == 200
+
+
+def test_address_header_is_ignored_unless_configured(client, monkeypatch):
+    monkeypatch.setattr(settings, "guest_address_limit", 1)
+    for address, status in (("203.0.113.1", 200), ("203.0.113.2", 429)):
+        client.cookies.clear()
+        assert client.post("/api/auth/guest", headers=HEADERS | {"CF-Connecting-IP": address}).status_code == status
+
+
 def test_guest_churn_and_restart(client, app, monkeypatch):
     monkeypatch.setattr(settings, "guest_address_limit", 2)
     for _ in range(2):

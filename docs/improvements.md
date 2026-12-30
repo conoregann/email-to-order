@@ -7,16 +7,16 @@ What the December 2026 redesign changed, and what is worth doing next.
 | Area | Change | Result |
 | --- | --- | --- |
 | Speed | The order list loads customers, products and confirmations once | 109 database queries down to 13 for 25 orders |
-| Speed | Six interface libraries removed, native menus used | App script 30% smaller (133 to 93 kB compressed) |
+| Speed | Six interface libraries removed, native menus used | App script 30% smaller (133 to 93 kB compressed). With the new font, a first visit is 9% smaller |
 | Speed | Built files are cached by the browser | Repeat visits skip the download |
 | Speed | Checks return with each save | No separate request to preview a quantity |
 | Safety | The server requires approval of the customer as well as the address and products | No approval can be skipped by calling the API |
 | Safety | Suggestions with no source in the email are flagged | Invented values stand out |
 | Safety | A content security policy blocks outside scripts and framing | Injected scripts and clickjacking are harder |
 | Safety | Router and Vite updated | Clears three advisories reported by `npm audit` |
-| Flow | One first screen, one review sheet, saving as you go | 9 clicks down to 5 for a clean order |
+| Flow | One first screen, one review sheet, saving as you go | 9 clicks down to 5 for a clear example, and 8 down to 6 for a clear pasted email |
 
-Counts were measured on SQLite with the built-in samples. A hosted database gains more, because each query is also a network trip.
+Counts were measured on SQLite with the built-in samples. [Results](results.md) has the method, and before and after tests of more changes. A hosted database gains more, because each query is also a network trip.
 
 ## Next
 

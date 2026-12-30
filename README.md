@@ -40,6 +40,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000). It uses SQLite and needs no AI key
 | --- | --- |
 | [Design](docs/design/README.md) | Why it looks and works this way, and concept screens |
 | [Use cases](docs/use-cases.md) | How the same idea fits other work |
+| [Results](docs/results.md) | What each main change improved, with before and after tests |
 | [Improvements](docs/improvements.md) | What got better, and what should be next |
 | [Development](docs/development.md) | Settings, optional Gemini extraction and tests |
 | [Operations](docs/operations.md) | Hosting, limits and cleanup |
